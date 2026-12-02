@@ -1,0 +1,29 @@
+<main class="page-shell section-page">
+  <h1>Mercado</h1>
+  <p>Productos de supermercado</p>
+
+  @if (listado.isLoading()) {
+    <p role="status">Cargando…</p>
+  } @else if (listado.error(); as error) {
+    <p role="alert">{{ mercado.mensaje(error) }}</p>
+    <button type="button" (click)="listado.reload()">Reintentar</button>
+  } @else {
+    <p role="status">{{ productos().length }} productos · Reponer: {{ reponer() }}</p>
+    @if (!productos().length) {
+      <p>No se encontraron productos.</p>
+    } @else {
+      <table>
+        <thead><tr><th scope="col">Producto</th><th scope="col">Precio</th><th scope="col">Stock</th></tr></thead>
+        <tbody>
+          @for (producto of productos(); track producto.id) {
+            <tr>
+              <td><a [routerLink]="[producto.id]">{{ producto.title }}</a></td>
+              <td>{{ producto.price | currency:'USD' }}</td>
+              <td>{{ producto.stock }} @if (producto.stock < 10) { <strong>Reponer</strong> }</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+</main>

@@ -11,5 +11,6 @@ export const routes: Routes = [
   {path: 'estadisticas', loadComponent: () => import('./estadisticas').then(m => m.Estadisticas), title: 'Estadísticas'},
   {path: 'parcial2', loadComponent: () => import('./parcial2/solicitud').then(m => m.Solicitud), title: 'Solicitud del parcial 2'},
   {path: 'parcial2/detalle/:codigo', loadComponent: () => import('./parcial2/detalle-solicitud').then(m => m.DetalleSolicitud), title: 'Detalle de la solicitud'},
+  {path: 'mercado', loadChildren: () => import('./mercado/mercado.routes').then(m => m.mercadoRoutes)},
   {path: '**', component: NoEncontrada, title: 'Página no encontrada'}
 ];
