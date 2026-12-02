@@ -23,13 +23,13 @@ export class MercadoService {
       if (!bajas.has(producto.id)) resultado.set(producto.id, cambios.get(producto.id) ?? producto);
     }
     for (const producto of this.altas().values()) {
-      if (coincide(producto)) resultado.set(producto.id, producto);
+      if (!bajas.has(producto.id) && coincide(producto)) resultado.set(producto.id, cambios.get(producto.id) ?? producto);
     }
     return Array.from(resultado.values());
   }
 
   productoLocal(id: number) {
-    return this.altas().get(id) ?? this.cambios().get(id);
+    return this.cambios().get(id) ?? this.altas().get(id);
   }
 
   fueEliminado(id: number) {
@@ -67,7 +67,14 @@ export class MercadoService {
 
   cambiar(id: number, cambios: CambiosProducto) {
     return this.http.patch<Producto>(API + '/' + id, cambios).pipe(
-      tap(actualizado => this.cambios.update(actuales => new Map(actuales).set(actualizado.id, actualizado))),
+      tap(respuesta => this.cambios.update(actuales => {
+        const anterior = actuales.get(id) ?? this.altas().get(id) ?? respuesta;
+        return new Map(actuales).set(id, {
+          ...anterior,
+          ...(cambios.price !== undefined ? { price: respuesta.price } : {}),
+          ...(cambios.stock !== undefined ? { stock: respuesta.stock } : {}),
+        });
+      })),
     );
   }
 

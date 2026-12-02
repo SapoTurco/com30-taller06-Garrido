@@ -145,3 +145,43 @@ a.stat-card:hover{border-color:#9bacc7;box-shadow:0 7px 22px #1b2d5010}.stat-car
 :focus-visible{outline:3px solid #839bc9;outline-offset:3px}
 @media(max-width:850px){.header-inner{flex-wrap:wrap;gap:15px;padding-top:18px;padding-bottom:18px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-columns{grid-template-columns:1fr}.topbar a{padding:10px 15px}}
 @media(max-width:600px){.page-shell{padding-left:18px;padding-right:18px}.header-inner{display:block}.topbar{justify-content:space-between;margin-top:18px}.topbar a{padding:10px;font-size:12px}.hero{align-items:flex-start;flex-direction:column}.hero h1{font-size:27px}.search-panel{padding:20px 16px}.search-panel h2{font-size:20px}.search-controls{grid-template-columns:1fr}.form-panel{padding:22px 16px}.stats-grid{gap:12px}.stat-card{padding:18px}.stat-card>strong{font-size:34px}.chart-panel{padding:22px}.order-card{padding:17px}.order-actions{min-width:0;grid-column:2}.detail-panel dl{grid-template-columns:1fr;gap:5px}.detail-panel dd{margin-bottom:14px}}
+
+.mercado h1 { color: var(--navy); margin: 0 0 8px; }
+.mercado a { color: var(--navy); font-weight: 650; }
+.mercado-filtros, .mercado-alta, .mercado dl {
+  padding: 14px 16px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+.mercado-filtros, .mercado form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.mercado-filtros { justify-content: space-between; }
+.mercado summary { cursor: pointer; color: var(--navy); font-weight: 700; }
+.mercado details[open] form { margin-top: 12px; }
+.mercado input, .mercado select, .mercado button {
+  border: 1px solid #b4bfd1;
+  border-radius: 4px;
+  padding: 6px 9px;
+  background: #fff;
+  color: var(--navy);
+}
+.mercado button { font-weight: 650; }
+.mercado button[type="submit"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+.mercado button:disabled { opacity: .6; cursor: default; }
+.mercado input[type="number"] { width: 94px; }
+.mercado-tabla { overflow-x: auto; }
+.mercado table { width: 100%; border-collapse: collapse; background: #fff; }
+.mercado th, .mercado td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+.mercado th { background: var(--navy); color: #fff; }
+.mercado strong { color: #715100; background: #fff1bb; padding: 3px 6px; border-radius: 4px; }
+.mercado-acciones p { margin: 8px 0; }
+.mercado-acciones > button + button { margin-left: 6px; }
+.mercado [role="alert"] { color: #8a201a; border-left: 3px solid #b63c31; padding: 8px 12px; background: #fff6f5; }
+.mercado dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; max-width: 400px; }
+.mercado dd { margin: 0; }

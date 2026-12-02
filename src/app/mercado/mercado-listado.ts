@@ -26,6 +26,7 @@ export class MercadoListado {
   private readonly criterio = signal<{ q: string } | { orden: 'asc' | 'desc'; limite: number } | null>(null);
   protected readonly guardando = signal(false);
   protected readonly mensajeAccion = signal('');
+  protected readonly mensajeBaja = signal('');
   protected readonly errorAccion = signal('');
   protected nuevo: AltaProducto = { title: '', price: 0, stock: 0 };
   protected readonly productos = computed(() => {

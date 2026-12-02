@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MercadoService } from './mercado.service';
@@ -32,6 +32,7 @@ import { Producto } from './producto';
 })
 export class MercadoEdicion {
   readonly producto = input.required<Producto>();
+  readonly eliminado = output<string>();
   private readonly mercado = inject(MercadoService);
   private readonly hastaDestruir = takeUntilDestroyed();
   protected readonly modo = signal<'editar' | 'eliminar' | null>(null);
@@ -80,9 +81,11 @@ export class MercadoEdicion {
     this.mercado.eliminar(this.producto().id).pipe(this.hastaDestruir).subscribe({
       next: respuesta => {
         if (!respuesta.isDeleted) {
-          this.mostrarError(new Error('La API no confirmó la eliminación.'));
+          this.error.set('La API no confirmó la eliminación.');
+          this.ocupado.set(false);
           return;
         }
+        this.eliminado.emit(this.producto().title);
         this.modo.set(null);
         this.ocupado.set(false);
       },

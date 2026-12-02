@@ -1,6 +1,6 @@
 <main class="page-shell section-page mercado">
   <h1>Mercado</h1>
-  <p>Productos de supermercado</p>
+  <p>Los cambios se conservan en esta sesión hasta recargar la página.</p>
 
   @if (listado.isLoading()) {
     <p role="status">Cargando…</p>
@@ -51,11 +51,12 @@
     @if (filtrando()) {
       <p role="status">Cargando…</p>
     } @else {
+      @if (mensajeBaja()) { <p role="status">{{ mensajeBaja() }}</p> }
       <p role="status">{{ productos().length }} productos · Reponer: {{ reponer() }}</p>
       @if (!productos().length) {
         <p>No se encontraron productos.</p>
       } @else {
-        <table>
+        <div class="mercado-tabla"><table>
           <thead><tr><th scope="col">Producto</th><th scope="col">Precio</th><th scope="col">Stock</th><th scope="col">Acciones</th></tr></thead>
           <tbody>
             @for (producto of productos(); track producto.id) {
@@ -63,11 +64,11 @@
                 <td><a [routerLink]="[producto.id]">{{ producto.title }}</a></td>
                 <td>{{ producto.price | currency:'USD' }}</td>
                 <td>{{ producto.stock }} @if (producto.stock < 10) { <strong>Reponer</strong> }</td>
-                <td><app-mercado-edicion [producto]="producto" /></td>
+                <td><app-mercado-edicion [producto]="producto" (eliminado)="mensajeBaja.set($event + ' se eliminó de la lista.')" /></td>
               </tr>
             }
           </tbody>
-        </table>
+        </table></div>
       }
     }
   }
