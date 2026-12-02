@@ -1,4 +1,4 @@
-<main class="page-shell section-page">
+<main class="page-shell section-page mercado">
   <h1>Mercado</h1>
   <p>Productos de supermercado</p>
 
@@ -8,22 +8,51 @@
     <p role="alert">{{ mercado.mensaje(error) }}</p>
     <button type="button" (click)="listado.reload()">Reintentar</button>
   } @else {
-    <p role="status">{{ productos().length }} productos · Reponer: {{ reponer() }}</p>
-    @if (!productos().length) {
-      <p>No se encontraron productos.</p>
+    <section class="mercado-filtros" aria-label="Filtros de productos">
+      <form (ngSubmit)="buscar()">
+        <label for="consulta">Buscar producto</label>
+        <input id="consulta" type="search" name="consulta" [(ngModel)]="consulta" placeholder="Ej. pepper">
+        <button type="submit" [disabled]="filtrando()">Buscar</button>
+      </form>
+      <form (ngSubmit)="ordenar()">
+        <label for="orden">Orden por precio</label>
+        <select id="orden" name="orden" [(ngModel)]="orden">
+          <option value="desc">De mayor a menor</option>
+          <option value="asc">De menor a mayor</option>
+        </select>
+        <label for="limite">Cantidad</label>
+        <select id="limite" name="limite" [(ngModel)]="limite">
+          <option [ngValue]="3">3</option>
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="0">Todos</option>
+        </select>
+        <button type="submit" [disabled]="filtrando()">Ordenar</button>
+      </form>
+      @if (filtro() || errorFiltro()) {
+        <button type="button" [disabled]="filtrando()" (click)="restablecer()">Ver todos</button>
+      }
+    </section>
+    @if (errorFiltro()) { <p role="alert">{{ errorFiltro() }}</p> }
+    @if (filtrando()) {
+      <p role="status">Cargando…</p>
     } @else {
-      <table>
-        <thead><tr><th scope="col">Producto</th><th scope="col">Precio</th><th scope="col">Stock</th></tr></thead>
-        <tbody>
-          @for (producto of productos(); track producto.id) {
-            <tr>
-              <td><a [routerLink]="[producto.id]">{{ producto.title }}</a></td>
-              <td>{{ producto.price | currency:'USD' }}</td>
-              <td>{{ producto.stock }} @if (producto.stock < 10) { <strong>Reponer</strong> }</td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      <p role="status">{{ productos().length }} productos · Reponer: {{ reponer() }}</p>
+      @if (!productos().length) {
+        <p>No se encontraron productos.</p>
+      } @else {
+        <table>
+          <thead><tr><th scope="col">Producto</th><th scope="col">Precio</th><th scope="col">Stock</th></tr></thead>
+          <tbody>
+            @for (producto of productos(); track producto.id) {
+              <tr>
+                <td><a [routerLink]="[producto.id]">{{ producto.title }}</a></td>
+                <td>{{ producto.price | currency:'USD' }}</td>
+                <td>{{ producto.stock }} @if (producto.stock < 10) { <strong>Reponer</strong> }</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
     }
   }
 </main>

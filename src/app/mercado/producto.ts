@@ -16,3 +16,8 @@ export type CambiosProducto = Partial<Pick<Producto, 'price' | 'stock'>>;
 export interface ProductoEliminado extends Producto {
   isDeleted: boolean;
 }
+
+export interface ResultadosBusqueda {
+  products: (Producto & { category: string })[];
+  total: number;
+}

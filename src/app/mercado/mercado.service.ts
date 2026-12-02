@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { AltaProducto, CambiosProducto, Producto, ProductoEliminado, Productos } from './producto';
+import { AltaProducto, CambiosProducto, Producto, ProductoEliminado, Productos, ResultadosBusqueda } from './producto';
 
 const API = 'https://dummyjson.com/products';
 const CATEGORIA = 'groceries';
@@ -18,7 +18,7 @@ export class MercadoService {
   }
 
   buscar(q: string) {
-    return this.http.get<Productos>(API + '/search', {
+    return this.http.get<ResultadosBusqueda>(API + '/search', {
       params: { q, limit: 0, select: CAMPOS + ',category' },
     });
   }
