@@ -40,11 +40,19 @@ export class MercadoDetalle {
 
   constructor() {
     toObservable(this.id).pipe(
-      switchMap(id => this.mercado.porId(Number(id)).pipe(
-        map((producto): EstadoDetalle => ({ tipo: 'producto', producto })),
-        startWith<EstadoDetalle>({ tipo: 'cargando' }),
-        catchError(error => of<EstadoDetalle>({ tipo: 'error', mensaje: this.mercado.mensaje(error) })),
-      )),
+      switchMap(id => {
+        const numero = Number(id);
+        const local = this.mercado.productoLocal(numero);
+        if (this.mercado.fueEliminado(numero)) {
+          return of<EstadoDetalle>({ tipo: 'error', mensaje: 'Este producto se eliminó del listado.' });
+        }
+        if (local) return of<EstadoDetalle>({ tipo: 'producto', producto: local });
+        return this.mercado.porId(numero).pipe(
+          map((producto): EstadoDetalle => ({ tipo: 'producto', producto })),
+          startWith<EstadoDetalle>({ tipo: 'cargando' }),
+          catchError(error => of<EstadoDetalle>({ tipo: 'error', mensaje: this.mercado.mensaje(error) })),
+        );
+      }),
       takeUntilDestroyed(),
     ).subscribe(estado => this.estado.set(estado));
   }

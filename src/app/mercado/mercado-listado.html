@@ -8,6 +8,21 @@
     <p role="alert">{{ mercado.mensaje(error) }}</p>
     <button type="button" (click)="listado.reload()">Reintentar</button>
   } @else {
+    <details class="mercado-alta">
+      <summary>Agregar producto</summary>
+      <form (ngSubmit)="crear()" #alta="ngForm">
+        <label for="titulo">Nombre</label>
+        <input id="titulo" name="titulo" [(ngModel)]="nuevo.title" maxlength="100" required>
+        <label for="precio">Precio</label>
+        <input id="precio" type="number" name="precio" [(ngModel)]="nuevo.price" min="0" step="0.01" required>
+        <label for="stock">Stock</label>
+        <input id="stock" type="number" name="stock" [(ngModel)]="nuevo.stock" min="0" step="1" required>
+        <button type="submit" [disabled]="alta.invalid || !nuevo.title.trim() || guardando()">Guardar producto</button>
+      </form>
+      @if (guardando()) { <p role="status">Enviando solicitud…</p> }
+      @if (errorAccion()) { <p role="alert">{{ errorAccion() }}</p> }
+      @if (mensajeAccion()) { <p role="status">{{ mensajeAccion() }}</p> }
+    </details>
     <section class="mercado-filtros" aria-label="Filtros de productos">
       <form (ngSubmit)="buscar()">
         <label for="consulta">Buscar producto</label>
@@ -41,13 +56,14 @@
         <p>No se encontraron productos.</p>
       } @else {
         <table>
-          <thead><tr><th scope="col">Producto</th><th scope="col">Precio</th><th scope="col">Stock</th></tr></thead>
+          <thead><tr><th scope="col">Producto</th><th scope="col">Precio</th><th scope="col">Stock</th><th scope="col">Acciones</th></tr></thead>
           <tbody>
             @for (producto of productos(); track producto.id) {
               <tr>
                 <td><a [routerLink]="[producto.id]">{{ producto.title }}</a></td>
                 <td>{{ producto.price | currency:'USD' }}</td>
                 <td>{{ producto.stock }} @if (producto.stock < 10) { <strong>Reponer</strong> }</td>
+                <td><app-mercado-edicion [producto]="producto" /></td>
               </tr>
             }
           </tbody>
