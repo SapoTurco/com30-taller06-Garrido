@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MercadoService } from './mercado.service';
@@ -34,7 +34,7 @@ export class MercadoEdicion {
   readonly producto = input.required<Producto>();
   readonly eliminado = output<string>();
   private readonly mercado = inject(MercadoService);
-  private readonly hastaDestruir = takeUntilDestroyed();
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly modo = signal<'editar' | 'eliminar' | null>(null);
   protected readonly ocupado = signal(false);
   protected readonly error = signal('');
@@ -65,7 +65,7 @@ export class MercadoEdicion {
     }
     this.ocupado.set(true);
     this.error.set('');
-    this.mercado.cambiar(id, cambios).pipe(this.hastaDestruir).subscribe({
+    this.mercado.cambiar(id, cambios).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.mensaje.set('Cambios guardados en la lista.');
         this.modo.set(null);
@@ -78,7 +78,7 @@ export class MercadoEdicion {
   protected eliminar() {
     this.ocupado.set(true);
     this.error.set('');
-    this.mercado.eliminar(this.producto().id).pipe(this.hastaDestruir).subscribe({
+    this.mercado.eliminar(this.producto().id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: respuesta => {
         if (!respuesta.isDeleted) {
           this.error.set('La API no confirmó la eliminación.');
