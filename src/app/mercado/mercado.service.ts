@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { AltaProducto, CambiosProducto, Producto, ProductoEliminado, Productos, ResultadosBusqueda } from './producto';
+import { tap } from 'rxjs';
 
 const API = 'https://dummyjson.com/products';
 const CATEGORIA = 'groceries';
@@ -9,6 +10,31 @@ const CAMPOS = 'title,price,stock';
 @Injectable({ providedIn: 'root' })
 export class MercadoService {
   private readonly http = inject(HttpClient);
+
+  private readonly altas = signal(new Map<number, Producto>());
+  private readonly cambios = signal(new Map<number, Producto>());
+  private readonly bajas = signal(new Set<number>());
+
+  agregarCambios(productos: Producto[], coincide: (producto: Producto) => boolean = () => true) {
+    const cambios = this.cambios();
+    const bajas = this.bajas();
+    const resultado = new Map<number, Producto>();
+    for (const producto of productos) {
+      if (!bajas.has(producto.id)) resultado.set(producto.id, cambios.get(producto.id) ?? producto);
+    }
+    for (const producto of this.altas().values()) {
+      if (coincide(producto)) resultado.set(producto.id, producto);
+    }
+    return Array.from(resultado.values());
+  }
+
+  productoLocal(id: number) {
+    return this.altas().get(id) ?? this.cambios().get(id);
+  }
+
+  fueEliminado(id: number) {
+    return this.bajas().has(id);
+  }
 
   listado() {
     return httpResource<Productos>(() => ({
@@ -34,15 +60,23 @@ export class MercadoService {
   }
 
   crear(producto: AltaProducto) {
-    return this.http.post<Producto>(API + '/add', { ...producto, category: CATEGORIA });
+    return this.http.post<Producto>(API + '/add', { ...producto, category: CATEGORIA }).pipe(
+      tap(creado => this.altas.update(altas => new Map(altas).set(creado.id, creado))),
+    );
   }
 
   cambiar(id: number, cambios: CambiosProducto) {
-    return this.http.patch<Producto>(API + '/' + id, cambios);
+    return this.http.patch<Producto>(API + '/' + id, cambios).pipe(
+      tap(actualizado => this.cambios.update(actuales => new Map(actuales).set(actualizado.id, actualizado))),
+    );
   }
 
   eliminar(id: number) {
-    return this.http.delete<ProductoEliminado>(API + '/' + id);
+    return this.http.delete<ProductoEliminado>(API + '/' + id).pipe(
+      tap(eliminado => {
+        if (eliminado.isDeleted) this.bajas.update(bajas => new Set(bajas).add(eliminado.id));
+      }),
+    );
   }
 
   mensaje(error: unknown): string {
